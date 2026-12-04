@@ -7,7 +7,7 @@ import { Locator } from '../src/core/locate';
 const data = (f: string) => new URL(`../public/data/${f}`, import.meta.url);
 
 export function loadLocator() {
-  const raw = gunzipSync(readFileSync(data('ab-grid.bin.gz')));
+  const raw = gunzipSync(readFileSync(data('ab-grid.llg')));
   const ab = new AbGrid(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
   const sk = new SkCalibration(JSON.parse(readFileSync(data('sk-calibration.json'), 'utf8')));
   return { ab, sk, locator: new Locator(ab, sk) };

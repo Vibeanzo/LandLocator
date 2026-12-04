@@ -6,7 +6,9 @@ Inputs (from the fetch_* scripts):
   AB_IRREGULAR  LSD/quarter centroids for irregular Alberta sections (fetch_ab_irregular.py)
   SK_WELLS      Saskatchewan well surface locations (fetch_sk_wells.py)
 Outputs (in OUT_DIR):
-  ab-grid.bin.gz       Alberta section corners + irregular-section centroids
+  ab-grid.llg          Alberta section corners + irregular-section centroids, gzip-compressed
+                       (not named .gz: Android's packager would silently unpack and rename it)
+                       (not named .gz: Android's packager would silently unpack and rename it)
   sk-calibration.json  per-township offsets that correct the theoretical DLS grid
   theory-fixtures.json reference values for app unit tests
 Usage: build_data.py AB_DIR AB_IRREGULAR SK_WELLS OUT_DIR
@@ -56,7 +58,7 @@ def build_ab(ab_dir, irr_file, out_dir):
     buf += struct.pack(f"<{np_}I", *pkeys)
     buf += struct.pack(f"<{np_}i", *[e6(points[k][1]) for k in pkeys])
     buf += struct.pack(f"<{np_}i", *[e6(points[k][0]) for k in pkeys])
-    with gzip.open(os.path.join(out_dir, "ab-grid.bin.gz"), "wb", compresslevel=9) as fh:
+    with gzip.open(os.path.join(out_dir, "ab-grid.llg"), "wb", compresslevel=9) as fh:
         fh.write(bytes(buf))
     print(f"AB: {n} sections ({sum(s[5] for s in secs)} irregular), {np_} exact points, {len(buf)/1e6:.1f} MB raw")
     return secs

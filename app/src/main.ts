@@ -58,7 +58,7 @@ const app = $('#app');
 // ---------- data ----------
 async function loadData() {
   try {
-    const [abRes, skRes] = await Promise.all([fetch('data/ab-grid.bin.gz'), fetch('data/sk-calibration.json')]);
+    const [abRes, skRes] = await Promise.all([fetch('data/ab-grid.llg'), fetch('data/sk-calibration.json')]);
     let buf = await abRes.arrayBuffer();
     const head = new Uint8Array(buf, 0, 2);
     if (head[0] === 0x1f && head[1] === 0x8b) buf = await gunzip(buf); // some servers decompress for us

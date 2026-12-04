@@ -38,7 +38,7 @@ An LSD is about 400 m on a side, so even the Saskatchewan figures land you insid
 app/                 the app (TypeScript, Vite, Leaflet, Capacitor)
   src/core/          parsing, grid maths, Alberta lookup, Saskatchewan calibration, map links
   src/               screens, storage, phone features
-  public/data/       ab-grid.bin.gz (2.4 MB) and sk-calibration.json, built by tools/
+  public/data/       ab-grid.llg (2.4 MB) and sk-calibration.json, built by tools/
   android/           native Android project (Capacitor)
   test/              unit tests (run with `npm test`)
 tools/               Python scripts that download the source data and build public/data
