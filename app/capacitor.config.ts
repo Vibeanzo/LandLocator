@@ -8,7 +8,8 @@ const config: CapacitorConfig = {
   appendUserAgent: 'LandLocator/1.0',
   android: { allowMixedContent: false },
   plugins: {
-    SplashScreen: { launchShowDuration: 600, backgroundColor: '#EDF0EA', showSpinner: false },
+    // Same blue as the intro animation, so the native splash hands over seamlessly.
+    SplashScreen: { launchShowDuration: 3000, backgroundColor: '#1E3A5C', showSpinner: false },
   },
 };
 

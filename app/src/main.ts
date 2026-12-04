@@ -6,6 +6,7 @@ import '@fontsource/barlow-semi-condensed/600.css';
 import '@fontsource/barlow-semi-condensed/700.css';
 import './styles.css';
 import { StatusBar, Style } from '@capacitor/status-bar';
+import { SplashScreen } from '@capacitor/splash-screen';
 import { AbGrid, gunzip } from './core/abgrid';
 import { SkCalibration } from './core/skcalib';
 import { Locator, type Location } from './core/locate';
@@ -14,6 +15,7 @@ import { TOWNSHIP_ROWS, SECTION_ROWS, sectionCell, lsdCell, QUARTER_CELL } from 
 import * as links from './core/links';
 import { Store, type Place, type ThemeId, type MapStyle } from './storage';
 import { ResultMap } from './map';
+import { startIntro } from './intro';
 import { copyText, deviceOs, isNative, openExternal, shareText } from './platform';
 
 // ---------- icons (inline stroke SVG) ----------
@@ -410,9 +412,12 @@ if (!isNative() && 'serviceWorker' in navigator) {
 }
 
 (async () => {
+  const intro = startIntro();
+  if (isNative()) SplashScreen.hide({ fadeOutDuration: 0 }).catch(() => {}); // the intro takes over from the splash
   await store.load();
   applyTheme();
   render();
-  await loadData();
+  await Promise.all([loadData(), intro.done]);
   if (input) find(input); else render();
+  await intro.finish();
 })();

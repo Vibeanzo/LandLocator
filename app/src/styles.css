@@ -178,3 +178,61 @@ dialog .buttons button { min-height: 48px; padding: 0 18px; border-radius: 6px; 
   .toast { animation: toast-in 160ms ease-out; }
   @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
 }
+
+/* ---------- launch animation (src/intro.ts) ---------- */
+.intro {
+  position: fixed; inset: 0; z-index: 3000; background: #1E3A5C; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 44px; overflow: hidden; transition: opacity 300ms ease-out;
+}
+.intro.intro-out { opacity: 0; }
+.intro-stage { position: relative; width: 232px; height: 232px; }
+.intro-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.intro-grid div { aspect-ratio: 1; border-radius: 7px; background: #2F5480; }
+.intro-ring {
+  position: absolute; left: 137px; top: 132px; width: 60px; height: 60px; border-radius: 50%;
+  border: 3px solid #F3C318; opacity: 0; animation: intro-ring 0.8s cubic-bezier(.2, .7, .3, 1) both;
+}
+.intro-shadow {
+  position: absolute; left: 137px; top: 128px; width: 40px; height: 10px; border-radius: 50%;
+  background: #0B1A2B; transform: translateX(-50%); animation: intro-shadow 2.6s linear both;
+}
+.intro-pin { position: absolute; left: 93px; top: 19px; width: 88px; height: 117px; }
+.intro-fall { animation: intro-fall 2.6s linear both; }
+.intro-squash { transform-origin: 50% 100%; animation: intro-squash 2.6s linear both; }
+.intro-name {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 44px; font-weight: 700; color: #FFFFFF;
+  letter-spacing: 0.01em; line-height: 1; opacity: 0; animation: intro-rise 0.5s ease-out 1.8s both;
+}
+.intro-still .intro-ring, .intro-still .intro-shadow, .intro-still .intro-fall,
+.intro-still .intro-squash, .intro-still .intro-name { animation: none; }
+.intro-still .intro-name { opacity: 1; }
+.intro-still .intro-shadow { opacity: 0.45; }
+.intro-still .lsd1 { background: #F3C318; }
+@keyframes intro-fall {
+  0% { transform: translateY(-520px); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  21.2% { transform: translateY(0); animation-timing-function: cubic-bezier(0, .55, .45, 1); }
+  30.8% { transform: translateY(-120px); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  40.4% { transform: translateY(0); animation-timing-function: cubic-bezier(0, .55, .45, 1); }
+  46.9% { transform: translateY(-48px); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  53.1% { transform: translateY(0); animation-timing-function: cubic-bezier(0, .55, .45, 1); }
+  56.9% { transform: translateY(-12px); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  60.8%, 100% { transform: translateY(0); }
+}
+@keyframes intro-squash {
+  0%, 19.5%, 24%, 38.7%, 43%, 51.6%, 55%, 100% { transform: scale(1, 1); }
+  21.2% { transform: scale(1.18, .78); }
+  40.4% { transform: scale(1.12, .86); }
+  53.1% { transform: scale(1.07, .92); }
+}
+@keyframes intro-ring {
+  0% { transform: translate(-50%, -50%) scale(.25); opacity: .95; }
+  100% { transform: translate(-50%, -50%) scale(4.2); opacity: 0; }
+}
+@keyframes intro-shadow {
+  0% { transform: translateX(-50%) scale(.2); opacity: 0; }
+  21.2%, 40.4%, 53.1%, 100% { transform: translateX(-50%) scale(1); opacity: .45; }
+  30.8% { transform: translateX(-50%) scale(.6); opacity: .25; }
+}
+@keyframes intro-wave { 0% { background: #2F5480; } 30% { background: #6E95C2; } 100% { background: #2F5480; } }
+@keyframes intro-lit { from { background: #2F5480; } to { background: #F3C318; } }
+@keyframes intro-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
