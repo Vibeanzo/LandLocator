@@ -14,7 +14,7 @@ import { TOWNSHIP_ROWS, SECTION_ROWS, sectionCell, lsdCell, QUARTER_CELL } from 
 import * as links from './core/links';
 import { Store, type Place, type ThemeId, type MapStyle } from './storage';
 import { ResultMap } from './map';
-import { copyText, isNative, openExternal, platform, shareText } from './platform';
+import { copyText, deviceOs, isNative, openExternal, shareText } from './platform';
 
 // ---------- icons (inline stroke SVG) ----------
 const svg = (d: string, w = 2) =>
@@ -214,6 +214,7 @@ function settingsHtml(): string {
   return `<main class="screen">
     <header class="top"><div style="display:flex;align-items:center;gap:2px">
       <button class="icon-btn back" data-act="go-lookup" aria-label="Back to look up">${I.back}</button><h1>Look and map</h1></div></header>
+    ${installHtml()}
     <h2 class="section-title">Theme</h2>
     <div class="themes" role="radiogroup" aria-label="Theme">${themeCards}</div>
     <h2 class="section-title">Map</h2>
@@ -223,6 +224,8 @@ function settingsHtml(): string {
       <p>Alberta locations come from the Alberta Township System survey data published by the Government of Alberta, and are usually within 10 m.</p>
       <p>Saskatchewan's official grid isn't free to use, so LandLocator calculates it and corrects it with public well locations from the Government of Saskatchewan. Most places are within 100 to 250 m. Remote areas with no wells nearby are marked approximate.</p>
       <p>The pin is the centre of the LSD, quarter or section. Always confirm access and ownership on site.</p>
+      <p>Contains information licensed under the Open Government Licence – Alberta. Contains information licensed under the Government of Saskatchewan Standard Unrestricted Use Data Licence (Version 2.0). LandLocator isn't affiliated with or endorsed by either government.</p>
+      <p><a href="https://github.com/Vibeanzo/LandLocator" target="_blank" rel="noopener" style="color:var(--brand)">Source code on GitHub</a></p>
     </div>
   </main>`;
 }
@@ -284,9 +287,11 @@ function openDialog(html: string): HTMLDialogElement {
 }
 
 function otherAppDialog(lat: number, lon: number, label: string) {
-  const isIos = platform() === 'ios';
+  const os = deviceOs();
+  const first = os === 'ios' ? `<button class="btn-plain" data-url="${esc(links.appleMaps(lat, lon, label))}">Apple Maps</button>`
+    : os === 'android' ? `<button class="btn-plain" data-url="${esc(links.geoUri(lat, lon, label))}">Choose a maps app</button>` : '';
   const dlg = openDialog(`<h2>Open in another app</h2><div class="app-list">
-    <button class="btn-plain" data-url="${esc(isIos ? links.appleMaps(lat, lon, label) : links.geoUri(lat, lon, label))}">${isIos ? 'Apple Maps' : 'Choose a maps app'}</button>
+    ${first}
     <button class="btn-plain" data-url="${esc(links.wazeNavigate(lat, lon))}">Waze</button>
     <button class="btn-plain" data-url="${esc(links.googlePin(lat, lon))}">Google Maps (pin only)</button>
     <div class="buttons"><button class="btn-plain" value="cancel" data-close>Cancel</button></div></div>`);
@@ -370,11 +375,40 @@ app.addEventListener('click', async (e) => {
     case 'edit': { const p = findPlace(el.dataset.id!, 'fav'); if (p) editDialog(p, false); break; }
     case 'clear-history': await store.clearHistory(); render(); break;
     case 'theme': await store.saveSettings({ theme: el.dataset.themeId as ThemeId }); applyTheme(); render(); break;
+    case 'install':
+      if (installPrompt) { await installPrompt.prompt(); installPrompt = null; render(); }
+      break;
     case 'map-style': await store.saveSettings({ map: el.dataset.map as MapStyle }); render(); break;
   }
 });
 
+// ---------- web app install ----------
+interface InstallPrompt extends Event { prompt(): Promise<void> }
+let installPrompt: InstallPrompt | null = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e as InstallPrompt;
+  if (view === 'settings') render();
+});
+window.addEventListener('appinstalled', () => { installPrompt = null; if (view === 'settings') render(); });
+const standalone = () => window.matchMedia('(display-mode: standalone)').matches;
+
+function installHtml(): string {
+  if (isNative() || standalone()) return '';
+  const how = installPrompt
+    ? '<button class="btn-primary" style="min-height:50px;border-radius:6px;font-weight:700" data-act="install">Install LandLocator</button>'
+    : deviceOs() === 'ios'
+      ? '<p class="hint">In Safari, tap the Share button, then Add to Home Screen.</p>'
+      : '<p class="hint">Use your browser menu and choose Install app or Add to Home screen.</p>';
+  return `<h2 class="section-title">Add to your home screen</h2>
+    <p class="hint" style="margin-top:0">It opens like an app and finds locations without signal.</p>${how}`;
+}
+
 // ---------- start ----------
+if (!isNative() && 'serviceWorker' in navigator) {
+  import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true })).catch(() => {});
+}
+
 (async () => {
   await store.load();
   applyTheme();

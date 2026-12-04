@@ -7,11 +7,22 @@ import { Clipboard } from '@capacitor/clipboard';
 export const isNative = () => Capacitor.isNativePlatform();
 export const platform = () => Capacitor.getPlatform(); // 'android' | 'ios' | 'web'
 
+/** The phone's operating system, also when running as a website. */
+export function deviceOs(): 'android' | 'ios' | 'other' {
+  const p = platform();
+  if (p === 'android' || p === 'ios') return p;
+  const ua = navigator.userAgent;
+  if (/Android/i.test(ua)) return 'android';
+  if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+  return 'other';
+}
+
 export async function openExternal(url: string) {
   if (isNative()) {
     try { await AppLauncher.openUrl({ url }); return; } catch { /* fall through */ }
   }
-  window.open(url, '_blank', 'noopener');
+  if (/^https?:/.test(url)) window.open(url, '_blank', 'noopener');
+  else window.location.href = url; // geo: and similar hand off to an installed app
 }
 
 /** Returns false when there is no share sheet and the text was copied instead. */

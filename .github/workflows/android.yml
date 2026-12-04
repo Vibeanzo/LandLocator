@@ -1,4 +1,4 @@
-name: Build Android app
+name: Build Android and web app
 
 on:
   push:
@@ -39,6 +39,12 @@ jobs:
       - name: Build web app and copy into Android project
         run: npm run build && npx cap sync android
 
+      - name: Package web app for GitHub Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: app/dist
+
       - name: Build APK
         working-directory: app/android
         run: ./gradlew assembleDebug --no-daemon
@@ -64,3 +70,19 @@ jobs:
           body: |
             Newest Android build of LandLocator from the main branch.
             On your phone, download LandLocator.apk, open it, and allow installing from your browser when Android asks.
+
+  # Publishes the web app to https://vibeanzo.github.io/LandLocator/
+  # (needs Settings > Pages > Source set to "GitHub Actions").
+  deploy-web:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

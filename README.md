@@ -11,9 +11,13 @@ The app shows where the location sits in its township and section, draws its bou
 
 Every lookup works offline, because the survey data ships inside the app. Only the map imagery needs a signal.
 
+## Use it in a browser
+
+**https://vibeanzo.github.io/LandLocator/** works on any phone or computer. On a phone, use your browser's *Install app* or *Add to Home Screen* option (in the app, go to the palette button for steps). It then opens full-screen like an app, and after the first visit every lookup works without signal. Map tiles you've already viewed stay available offline for 30 days.
+
 ## Install on Android
 
-Each push to `main` builds the app on GitHub. On your phone, open the repository's **Releases → Latest build** page, download `LandLocator.apk`, open it, and allow installing from your browser when Android asks.
+Each push to `main` builds the Android app and publishes the website on GitHub. On your phone, open the repository's **Releases → Latest build** page, download `LandLocator.apk`, open it, and allow installing from your browser when Android asks.
 
 ## How accurate it is
 
@@ -30,6 +34,7 @@ An LSD is about 400 m on a side, so even the Saskatchewan figures land you insid
 
 - **Alberta:** ATS v4.1 polygons, published by AltaLIS for the Government of Alberta under the Open Government Licence – Alberta.
 - **Saskatchewan:** ISC's official SaskGrid isn't openly licensed, so it isn't used. Instead, the theoretical Dominion Land Survey grid is corrected with well surface locations from the Government of Saskatchewan Ministry of Energy and Resources public GIS service.
+- **Credits required by the data licences:** Contains information licensed under the Open Government Licence – Alberta. Contains information licensed under the Government of Saskatchewan Standard Unrestricted Use Data Licence (Version 2.0). LandLocator isn't affiliated with or endorsed by either government.
 - **Map imagery:** Esri World Imagery with roads and places (attribution shown on the map), and OpenStreetMap for the street view. For a public Play Store release, register for a free ArcGIS Location Platform key and add it to the tile requests (see `app/src/map.ts`).
 
 ## Project layout
